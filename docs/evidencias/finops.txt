@@ -1,0 +1,31 @@
+Antes:
+backend    2     2
+frontend   2     2
+$ kubectl -n costos create job --from=cronjob/apagar apagar-manual
+job.batch/apagar-manual created
+job.batch/apagar-manual condition met
+deployment.apps/backend scaled
+deployment.apps/frontend scaled
+Después de apagar:
+backend    0     <none>
+frontend   0     <none>
+NAME       REFERENCE             TARGETS              MINPODS   MAXPODS   REPLICAS   AGE
+backend    Deployment/backend    cpu: <unknown>/50%   2         6         0          48m
+frontend   Deployment/frontend   cpu: <unknown>/50%   2         3         0          47m
+HTTP sin réplicas: 503
+$ kubectl -n costos create job --from=cronjob/encender encender-manual
+job.batch/encender-manual created
+job.batch/encender-manual condition met
+deployment.apps/backend scaled
+deployment.apps/frontend scaled
+Waiting for deployment "backend" rollout to finish: 0 of 2 updated replicas are available...
+Waiting for deployment "backend" rollout to finish: 1 of 2 updated replicas are available...
+deployment "backend" successfully rolled out
+deployment "frontend" successfully rolled out
+Después de encender:
+backend    2     2
+frontend   2     2
+OK: frontend
+OK: cálculo de la API
+OK: validación de datos
+OK: métricas no expuestas
