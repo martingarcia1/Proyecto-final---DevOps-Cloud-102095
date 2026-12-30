@@ -1,0 +1,5 @@
+10020	FAIL	(Falta protección contra clickjacking)
+10021	FAIL	(Falta X-Content-Type-Options)
+10038	FAIL	(Falta Content-Security-Policy)
+10023	FAIL	(Mensajes de depuración expuestos)
+90022	FAIL	(Errores internos expuestos)
