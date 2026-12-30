@@ -23,3 +23,9 @@ kubeconfig*
 *.log
 .superpowers/
 backend.hcl
+
+# Salidas del pipeline
+/evidence/
+/zap/
+semgrep.json
+.npm/
