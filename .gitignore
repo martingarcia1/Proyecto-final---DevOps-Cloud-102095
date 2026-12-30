@@ -22,3 +22,4 @@ kubeconfig*
 !.env.example
 *.log
 .superpowers/
+backend.hcl

@@ -1,0 +1,5 @@
+bucket       = "mi-bucket-de-estado"
+key          = "costos/terraform.tfstate"
+region       = "us-east-1"
+encrypt      = true
+use_lockfile = true
