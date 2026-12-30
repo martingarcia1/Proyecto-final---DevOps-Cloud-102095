@@ -43,7 +43,7 @@ flowchart LR
 
 ## Requisitos
 
-- Docker con al menos 4 GB de memoria (recomendado: 6 GB) y unos 10 GB de disco libres
+- Docker con al menos 4 GB de memoria y unos 10 GB de disco libres. Con 8 GB de RAM en el equipo, cerrar los demás programas
 - Node.js 22, Terraform 1.10 o superior, kind 0.33, Helm 4 y kubectl
 - Bash. En Windows, usar Git Bash
 
@@ -76,6 +76,8 @@ terraform -chdir=terraform/environments/local init
 terraform -chdir=terraform/environments/local apply
 scripts/deploy.sh costos-backend:dev costos-frontend:dev
 ```
+
+Por defecto se crea un solo nodo. En equipos con más recursos se pueden agregar workers con `-var worker_count=2`.
 
 La primera vez descarga varias imágenes y puede tardar. Para publicar un cambio de código, usar una etiqueta nueva: con la misma etiqueta, Kubernetes no reinicia los pods.
 
@@ -146,7 +148,8 @@ terraform -chdir=terraform/environments/local destroy
 |---|---|
 | `port is already allocated` | Otro programa usa el puerto 8080. Detener Docker Compose o aplicar con `-var http_port=8081` |
 | La app no responde entre las 06:00 y las 11:00 UTC | Es el apagado programado. Ejecutar `encender-manual` |
-| Pods en `Pending` u `OOMKilled` | Asignar más memoria a Docker |
+| Pods en `Pending` u `OOMKilled` | Asignar más memoria a Docker, si el equipo la tiene |
+| `etcdserver: request timed out`, `EOF` o reinicios en `kube-system` | Falta CPU. Cerrar otros programas y volver a ejecutar `deploy.sh` |
 | El HPA muestra `<unknown>` | metrics-server tarda alrededor de un minuto en dar datos |
 
 ## Evidencias

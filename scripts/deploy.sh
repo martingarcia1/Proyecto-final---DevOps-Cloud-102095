@@ -27,15 +27,10 @@ if ! kubectl -n monitoring get secret grafana-admin >/dev/null 2>&1; then
     --from-literal=admin-user=admin --from-literal=admin-password="$(openssl rand -hex 16)"
 fi
 
-# Los charts son independientes: se instalan en paralelo.
-pids=()
-chart traefik traefik https://traefik.github.io/charts 43.4.0 traefik k8s/platform/traefik.yaml &
-pids+=($!)
-chart metrics-server metrics-server https://kubernetes-sigs.github.io/metrics-server/ 3.14.0 kube-system k8s/platform/metrics-server.yaml &
-pids+=($!)
-chart monitoring kube-prometheus-stack https://prometheus-community.github.io/helm-charts 96.13.1 monitoring k8s/monitoring/values.yaml &
-pids+=($!)
-for pid in "${pids[@]}"; do wait "$pid"; done
+# En serie: instalarlos a la vez satura etcd en equipos con poca CPU.
+chart traefik traefik https://traefik.github.io/charts 43.4.0 traefik k8s/platform/traefik.yaml
+chart metrics-server metrics-server https://kubernetes-sigs.github.io/metrics-server/ 3.14.0 kube-system k8s/platform/metrics-server.yaml
+chart monitoring kube-prometheus-stack https://prometheus-community.github.io/helm-charts 96.13.1 monitoring k8s/monitoring/values.yaml
 
 echo "==> Desplegando la aplicación"
 kubectl kustomize k8s/app \

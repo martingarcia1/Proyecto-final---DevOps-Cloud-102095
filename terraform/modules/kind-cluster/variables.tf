@@ -15,9 +15,9 @@ variable "ingress_node_port" {
 }
 
 variable "worker_count" {
-  description = "Cantidad de nodos worker."
+  description = "Cantidad de nodos worker. Con 0, el control plane también ejecuta la aplicación."
   type        = number
-  default     = 1
+  default     = 0
 }
 
 variable "node_image" {

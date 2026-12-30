@@ -4,6 +4,10 @@ kubeEtcd: { enabled: false }
 kubeScheduler: { enabled: false }
 kubeControllerManager: { enabled: false }
 kubeProxy: { enabled: false }
+# Generan muchas series y no se usan en el dashboard ni en las alertas.
+kubeApiServer: { enabled: false }
+coreDns: { enabled: false }
+nodeExporter: { enabled: false }
 defaultRules: { create: false }
 
 prometheus:
