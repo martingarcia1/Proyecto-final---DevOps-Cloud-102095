@@ -11,6 +11,22 @@ resource "kind_cluster" "this" {
     node {
       role = "control-plane"
 
+      # Con un solo control plane no hay a quién ceder el liderazgo. Desactivar la
+      # elección evita reinicios cuando el equipo está lento.
+      kubeadm_config_patches = [
+        <<-EOT
+        kind: ClusterConfiguration
+        controllerManager:
+          extraArgs:
+            - name: leader-elect
+              value: "false"
+        scheduler:
+          extraArgs:
+            - name: leader-elect
+              value: "false"
+        EOT
+      ]
+
       extra_port_mappings {
         container_port = var.ingress_node_port
         host_port      = var.http_port
