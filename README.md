@@ -1,6 +1,6 @@
 # Calculadora de costos cloud: pipeline DevOps
 
-[![CI/CD](https://github.com/martingarcia1/Proyecto-final---DevOps-Cloud-102095/actions/workflows/ci-cd.yml/badge.svg)](https://github.com/martingarcia1/Proyecto-final---DevOps-Cloud-102095/actions/workflows/ci-cd.yml)
+[![Pipeline](https://gitlab.com/martin-garcia-group/proyecto-final-devops/badges/main/pipeline.svg)](https://gitlab.com/martin-garcia-group/proyecto-final-devops/-/pipelines)
 
 Aplicación web que estima el gasto mensual de un conjunto de servidores y cuánto se ahorra al apagarlos cuando no se usan. Es el proyecto final del curso DevOps Cloud: lo importante es el camino automatizado desde el código hasta Kubernetes.
 
@@ -10,13 +10,13 @@ Las tarifas son ficticias. La aplicación no reemplaza una cotización real.
 
 ```mermaid
 flowchart LR
-  subgraph CI[GitHub Actions]
+  subgraph CI[GitLab CI]
     T[Pruebas y lint] --> I[Imágenes Docker]
     V[Validar Terraform] --> I
-    S[CodeQL: SAST] --> I
+    S[Semgrep: SAST] --> I
     I --> K[Terraform crea kind] --> D[Despliegue y smoke test] --> H[Prueba del HPA] --> Z[OWASP ZAP: DAST] --> X[Destruir clúster]
   end
-  I -->|solo main| G[(GHCR)]
+  I --> G[(Registro de GitLab)]
 ```
 
 ```mermaid
@@ -34,7 +34,8 @@ flowchart LR
 | `terraform/` | Módulos `kind-cluster` y `aws-eks`, y un entorno para cada uno |
 | `k8s/` | Manifiestos de la aplicación, la plataforma y el monitoreo |
 | `scripts/` | Despliegue, smoke test y prueba de carga |
-| `.github/workflows/` | Pipeline de CI/CD y CodeQL |
+| `.gitlab-ci.yml`, `ci/` | Pipeline principal, en GitLab CI |
+| `.github/workflows/` | Pipeline equivalente para GitHub Actions |
 
 ## Alcance del despliegue
 
@@ -105,21 +106,24 @@ kubectl -n monitoring port-forward svc/monitoring-kube-prometheus-prometheus 909
 
 ## Pipeline
 
-| Evento | Qué ocurre |
-|---|---|
-| Pull request | Todo el flujo, sin publicar imágenes |
-| Push a `main` | Todo el flujo y publicación en GHCR con el SHA del commit y `latest` |
-| Semanal | CodeQL |
+El pipeline principal corre en [GitLab CI](https://gitlab.com/martin-garcia-group/proyecto-final-devops/-/pipelines) con cada push.
 
-No hace falta crear secretos: GHCR usa el `GITHUB_TOKEN` temporal del workflow.
+| Etapa | Qué hace |
+|---|---|
+| `test` | En paralelo: pruebas, lint y `npm audit` de las dos apps, validación de Terraform y SAST |
+| `build` | Construye las imágenes y las publica con el SHA del commit; en `main`, también como `latest` |
+| `deploy` | Terraform crea un clúster kind temporal; despliegue, smoke test, prueba del HPA, DAST y destrucción del clúster |
+
+No hace falta crear secretos: el acceso al registro usa las credenciales temporales de cada job.
+
+`.github/workflows/` contiene un pipeline equivalente para GitHub Actions, con CodeQL y GHCR. **No llegó a ejecutarse**, porque la cuenta de GitHub tiene un bloqueo de facturación. El código está en los dos servicios.
 
 ## Seguridad
 
-- **SAST**: CodeQL bloquea el pipeline ante hallazgos de severidad alta o crítica.
+- **SAST**: Semgrep detiene el pipeline ante hallazgos de severidad `ERROR`. El reporte completo queda en el artefacto `semgrep.json`.
 - **DAST**: OWASP ZAP en modo baseline (pasivo) contra la aplicación desplegada. Falla con las reglas de `.zap/rules.tsv`; el resto queda en el reporte.
-- **Dependencias**: `npm audit` y Dependabot.
+- **Dependencias**: `npm audit` en el pipeline. Dependabot está configurado para GitHub.
 - **Contenedores**: sin root, sistema de archivos de solo lectura, sin capabilities y Pod Security `restricted`.
-- **Actions** fijadas por SHA y permisos mínimos por job.
 
 ## FinOps
 
@@ -154,4 +158,4 @@ terraform -chdir=terraform/environments/local destroy
 
 ## Evidencias
 
-El [informe](docs/informe.md) reúne capturas y salidas reales. Cada ejecución del pipeline guarda además los artefactos `evidence` y `zap-report`.
+El [informe](docs/informe.md) reúne capturas y salidas reales. Cada ejecución del pipeline guarda además las carpetas `evidence` y `zap` como artefactos.
