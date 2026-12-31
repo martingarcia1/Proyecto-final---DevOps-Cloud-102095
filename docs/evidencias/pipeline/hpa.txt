@@ -1,0 +1,8 @@
+pod/carga created
+backend   Deployment/backend   cpu: <unknown>/50%   2     6     1     16s
+backend   Deployment/backend   cpu: <unknown>/50%   2     6     1     27s
+backend   Deployment/backend   cpu: <unknown>/50%   2     6     2     37s
+backend   Deployment/backend   cpu: 316%/50%   2     6     2     47s
+backend   Deployment/backend   cpu: 316%/50%   2     6     2     57s
+backend   Deployment/backend   cpu: 243%/50%   2     6     6     67s
+OK: el HPA escaló a 6 réplicas
