@@ -1,0 +1,15 @@
+FROM node:22-alpine AS deps
+WORKDIR /app
+COPY package.json package-lock.json ./
+RUN npm ci --omit=dev && npm cache clean --force
+
+FROM node:22-alpine AS runtime
+ENV NODE_ENV=production
+WORKDIR /app
+COPY --from=deps /app/node_modules ./node_modules
+COPY package.json ./
+COPY src ./src
+# UID numérico para que Kubernetes pueda verificar runAsNonRoot.
+USER 1000
+EXPOSE 3000
+CMD ["node", "src/server.js"]

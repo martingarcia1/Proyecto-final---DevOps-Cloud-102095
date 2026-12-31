@@ -1,0 +1,4 @@
+OK: frontend
+OK: cálculo de la API
+OK: validación de datos
+OK: métricas no expuestas

@@ -1,0 +1,23 @@
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /Backend
+    schedule: { interval: monthly }
+  - package-ecosystem: npm
+    directory: /Frontend
+    schedule: { interval: monthly }
+  - package-ecosystem: docker
+    directory: /Backend
+    schedule: { interval: monthly }
+  - package-ecosystem: docker
+    directory: /Frontend
+    schedule: { interval: monthly }
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: monthly }
+  - package-ecosystem: terraform
+    directory: /terraform/environments/local
+    schedule: { interval: monthly }
+  - package-ecosystem: terraform
+    directory: /terraform/environments/aws
+    schedule: { interval: monthly }

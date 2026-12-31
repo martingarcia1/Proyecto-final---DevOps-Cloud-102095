@@ -1,0 +1,24 @@
+name: costos
+
+services:
+  backend:
+    image: costos-backend:dev
+    build: ./Backend
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3000/readyz"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  frontend:
+    image: costos-frontend:dev
+    build: ./Frontend
+    ports: ["127.0.0.1:8080:8080"]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    depends_on:
+      backend:
+        condition: service_healthy

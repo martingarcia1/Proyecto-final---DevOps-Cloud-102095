@@ -1,0 +1,11 @@
+Targets de la aplicación:
+  backend-757c7466f9-bj9ft up
+  backend-757c7466f9-4r2kb up
+  backend-757c7466f9-km62k up
+  backend-757c7466f9-5d6zc up
+  backend-757c7466f9-c9lg9 up
+  backend-757c7466f9-mnn48 up
+Alertas:
+  ApiCaida estado=inactive evaluación=ok
+  ApiErrores5xx estado=inactive evaluación=ok
+  ApiLatenciaAlta estado=inactive evaluación=ok

@@ -1,0 +1,93 @@
+# FinOps: apaga la aplicación fuera de horario. Con 0 réplicas el HPA queda en pausa.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: scheduler
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: scheduler
+rules:
+  - apiGroups: [apps]
+    resources: [deployments, deployments/scale]
+    resourceNames: [backend, frontend]
+    verbs: [get, patch, update]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: scheduler
+roleRef: { apiGroup: rbac.authorization.k8s.io, kind: Role, name: scheduler }
+subjects:
+  - { kind: ServiceAccount, name: scheduler, namespace: costos }
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: apagar
+spec:
+  schedule: "0 6 * * *"
+  timeZone: Etc/UTC
+  concurrencyPolicy: Forbid
+  startingDeadlineSeconds: 600
+  successfulJobsHistoryLimit: 1
+  failedJobsHistoryLimit: 1
+  jobTemplate:
+    spec:
+      backoffLimit: 2
+      ttlSecondsAfterFinished: 3600
+      template:
+        spec:
+          serviceAccountName: scheduler
+          restartPolicy: Never
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 65532
+            seccompProfile: { type: RuntimeDefault }
+          containers:
+            - name: kubectl
+              image: registry.k8s.io/kubectl:v1.36.4
+              args: [scale, deployment/backend, deployment/frontend, --replicas=0, --namespace=costos]
+              resources:
+                requests: { cpu: 10m, memory: 32Mi }
+                limits: { cpu: 200m, memory: 128Mi }
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities: { drop: [ALL] }
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: encender
+spec:
+  schedule: "0 11 * * *"
+  timeZone: Etc/UTC
+  concurrencyPolicy: Forbid
+  startingDeadlineSeconds: 600
+  successfulJobsHistoryLimit: 1
+  failedJobsHistoryLimit: 1
+  jobTemplate:
+    spec:
+      backoffLimit: 2
+      ttlSecondsAfterFinished: 3600
+      template:
+        spec:
+          serviceAccountName: scheduler
+          restartPolicy: Never
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 65532
+            seccompProfile: { type: RuntimeDefault }
+          containers:
+            - name: kubectl
+              image: registry.k8s.io/kubectl:v1.36.4
+              args: [scale, deployment/backend, deployment/frontend, --replicas=2, --namespace=costos]
+              resources:
+                requests: { cpu: 10m, memory: 32Mi }
+                limits: { cpu: 200m, memory: 128Mi }
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities: { drop: [ALL] }

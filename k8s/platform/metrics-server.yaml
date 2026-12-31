@@ -1,0 +1,4 @@
+# kind usa certificados autofirmados en el kubelet. No usar esta opción en producción.
+args: [--kubelet-insecure-tls]
+resources:
+  requests: { cpu: 50m, memory: 64Mi }

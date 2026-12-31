@@ -1,0 +1,27 @@
+$ scripts/smoke-test.sh
+OK: frontend
+OK: cálculo de la API
+OK: validación de datos
+OK: métricas no expuestas
+
+$ kubectl get nodes
+NAME                   STATUS   ROLES           AGE     VERSION
+costos-control-plane   Ready    control-plane   3h53m   v1.36.4
+
+$ kubectl -n costos get deployments,pods,services,ingress
+NAME                       READY   UP-TO-DATE   AVAILABLE   AGE
+deployment.apps/backend    2/2     2            2           73s
+deployment.apps/frontend   2/2     2            2           73s
+
+NAME                           READY   STATUS    RESTARTS   AGE
+pod/backend-757c7466f9-4r2kb   1/1     Running   0          54s
+pod/backend-757c7466f9-bj9ft   1/1     Running   0          73s
+pod/frontend-8b86d4c64-jfl84   1/1     Running   0          73s
+pod/frontend-8b86d4c64-k2lv7   1/1     Running   0          54s
+
+NAME               TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)    AGE
+service/backend    ClusterIP   10.96.247.88    <none>        3000/TCP   73s
+service/frontend   ClusterIP   10.96.156.223   <none>        8080/TCP   73s
+
+NAME                               CLASS     HOSTS   ADDRESS   PORTS   AGE
+ingress.networking.k8s.io/costos   traefik   *                 80      71s

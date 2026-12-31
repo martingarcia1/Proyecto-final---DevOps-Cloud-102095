@@ -1,0 +1,31 @@
+# Consigna del curso
+Consigna.md
+consigna.md
+
+# Dependencias y builds
+node_modules/
+dist/
+coverage/
+
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+*.tfvars
+!*.tfvars.example
+kubeconfig*
+
+# Secretos y archivos locales
+.env
+.env.*
+!.env.example
+*.log
+.superpowers/
+backend.hcl
+
+# Salidas del pipeline
+/evidence/
+/zap/
+semgrep.json
+.npm/

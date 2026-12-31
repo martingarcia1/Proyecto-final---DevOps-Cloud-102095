@@ -1,0 +1,18 @@
+NAME                       READY   UP-TO-DATE   AVAILABLE   AGE
+deployment.apps/backend    6/6     6            6           2m29s
+deployment.apps/frontend   2/2     2            2           2m29s
+
+NAME               TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)    AGE
+service/backend    ClusterIP   10.96.112.170   <none>        3000/TCP   2m29s
+service/frontend   ClusterIP   10.96.85.255    <none>        8080/TCP   2m29s
+
+NAME                               CLASS     HOSTS   ADDRESS   PORTS   AGE
+ingress.networking.k8s.io/costos   traefik   *                 80      2m29s
+
+NAME                                           REFERENCE             TARGETS       MINPODS   MAXPODS   REPLICAS   AGE
+horizontalpodautoscaler.autoscaling/backend    Deployment/backend    cpu: 3%/50%   2         6         6          2m29s
+horizontalpodautoscaler.autoscaling/frontend   Deployment/frontend   cpu: 4%/50%   2         3         2          2m29s
+
+NAME                     SCHEDULE     TIMEZONE   SUSPEND   ACTIVE   LAST SCHEDULE   AGE
+cronjob.batch/apagar     0 6 * * *    Etc/UTC    False     0        <none>          2m29s
+cronjob.batch/encender   0 11 * * *   Etc/UTC    False     0        <none>          2m29s

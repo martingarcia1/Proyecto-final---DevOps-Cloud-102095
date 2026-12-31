@@ -1,0 +1,16 @@
+$ scripts/load-test.sh
+pod/carga created
+backend   Deployment/backend   cpu: 15%/50%   2     6     2     91s
+backend   Deployment/backend   cpu: 33%/50%   2     6     2     102s
+backend   Deployment/backend   cpu: 19%/50%   2     6     2     114s
+backend   Deployment/backend   cpu: 239%/50%   2     6     2     2m5s
+backend   Deployment/backend   cpu: 239%/50%   2     6     2     2m18s
+OK: el HPA escaló a 6 réplicas
+backend-757c7466f9-4r2kb   1/1   Running   0     2m6s
+backend-757c7466f9-5d6zc   0/1   Running   0     22s
+backend-757c7466f9-bj9ft   1/1   Running   0     2m25s
+backend-757c7466f9-c9lg9   0/1   Running   0     22s
+backend-757c7466f9-km62k   0/1   Running   0     21s
+backend-757c7466f9-mnn48   1/1   Running   0     21s
+frontend-8b86d4c64-jfl84   1/1   Running   0     2m25s
+frontend-8b86d4c64-k2lv7   1/1   Running   0     2m6s
